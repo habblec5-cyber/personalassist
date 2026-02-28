@@ -1,0 +1,42 @@
+# modules/user_memory.py
+from datetime import datetime
+
+# memory ringan (RAM only)
+user_memory = {}
+
+URGENT_KEYWORDS = [
+    "urgent",
+    "penting",
+    "tolong",
+    "segera",
+    "asap",
+]
+
+def remember_first_reply(user_id, name, message):
+    user_memory[user_id] = {
+        "name": name,
+        "first_message": message,
+        "last_message": message,
+        "status": "replied",
+        "time": datetime.now()
+    }
+
+def update_followup(user_id, message):
+    if user_id in user_memory:
+        user_memory[user_id]["last_message"] = message
+        user_memory[user_id]["time"] = datetime.now()
+
+def has_been_replied(user_id):
+    return user_id in user_memory
+
+def is_urgent(message: str):
+    text = message.lower()
+    return any(k in text for k in URGENT_KEYWORDS)
+
+def get_summary():
+    summary = []
+    for uid, data in user_memory.items():
+        summary.append(
+            f"- {data['name']}: {data['last_message'][:40]}"
+        )
+    return summary
